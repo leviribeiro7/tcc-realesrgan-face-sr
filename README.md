@@ -1,4 +1,4 @@
-# Análise da Aplicação de Real-ESRGAN para Super-Resolução Facial: Impacto da Degradação e do Volume de Dados
+# Super-Resolução Facial com Real-ESRGAN: Análise de Degradação e Escala de Dados
 
 Repositório oficial de código, figuras e registros experimentais referente ao Trabalho de Conclusão de Curso (TCC) desenvolvido por **Levi Ribeiro Santiago de Mendonça** no Departamento de Computação (DCOMP) da Universidade Federal de Sergipe (UFS).
 
@@ -42,8 +42,7 @@ tcc-realesrgan-face-sr/
 ├── results/
 │   ├── training_history_E1..E4.csv   # Curvas de perda e validação (50 épocas)
 │   └── test_metrics_E1..E4.csv       # Métricas pareadas das 300 imagens de teste
-├── CITATION.cff                  # Metadados de citação do repositório
-
+└── CITATION.cff                      # Metadados de citação do repositório
 ```
 
 ---
@@ -54,13 +53,13 @@ tcc-realesrgan-face-sr/
 Recomenda-se Python 3.10+ com GPU CUDA (execuções originais realizadas em NVIDIA Tesla T4 15 GiB no Google Colab e Kaggle):
 
 ```bash
-git clone https://github.com/leviribeiro7/tcc-realesrgan-face-sr.git
+git clone [https://github.com/leviribeiro7/tcc-realesrgan-face-sr.git](https://github.com/leviribeiro7/tcc-realesrgan-face-sr.git)
 cd tcc-realesrgan-face-sr
 pip install -r requirements.txt
 ```
 
 ### 2. Base de Dados (FFHQ Small)
-Baixe o conjunto **Faces Dataset Small (FFHQ Small)** no Kaggle (`[https://www.kaggle.com/datasets/tommykamaz/faces-dataset-small](https://www.kaggle.com/datasets/tommykamaz/faces-dataset-small)`, 3.143 imagens) e extraia as imagens no diretório configurado em `config.py`.
+Baixe o conjunto **Faces Dataset Small (FFHQ Small)** no Kaggle (`https://www.kaggle.com/datasets/tommykamaz/faces-dataset-small`, 3.143 imagens) e extraia as imagens no diretório configurado em `config.py`.
 
 ### 3. Preparação dos Dados, Treinamento e Avaliação
 Para reproduzir uma configuração específica, faça *checkout* da *tag* correspondente (`v1.0-E1` a `v1.0-E4`):
@@ -94,9 +93,9 @@ python evaluate.py
 ```bibtex
 @misc{mendonca2026realesrganfacesr,
   author       = {Mendon{\c c}a, Levi Ribeiro Santiago de},
-  title        = {An{\'a}lise da Aplica{\c c}{\~a}o de {Real-ESRGAN} para Super-Resolu{\c c}{\~a}o Facial: Impacto da Degrada{\c c}{\~a}o e do Volume de Dados},
+  title        = {Super-Resolu{\c c}{\~a}o Facial com {Real-ESRGAN}: An{\'a}lise de Degrada{\c c}{\~a}o e Escala de Dados},
   year         = {2026},
   howpublished = {Reposit{\'o}rio GitHub, Universidade Federal de Sergipe (DCOMP/UFS)},
-  url          = {https://github.com/leviribeiro7/tcc-realesrgan-face-sr}
+  url          = {[https://github.com/leviribeiro7/tcc-realesrgan-face-sr](https://github.com/leviribeiro7/tcc-realesrgan-face-sr)}
 }
 ```
