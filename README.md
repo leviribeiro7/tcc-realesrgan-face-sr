@@ -1,107 +1,102 @@
-# Super-Resolução Facial com Real-ESRGAN: Análise de Degradação e Escala de Dados
+# Análise da Aplicação de Real-ESRGAN para Super-Resolução Facial: Impacto da Degradação e do Volume de Dados
 
-Repositório do Trabalho de Conclusão de Curso (TCC) em **Ciência da Computação** pela **Universidade Federal de Sergipe (DCOMP/UFS)** produzido pelo discente Levi Ribeiro Santiago de Mendonça.
+Repositório oficial de código, figuras e registros experimentais referente ao Trabalho de Conclusão de Curso (TCC) desenvolvido por **Levi Ribeiro Santiago de Mendonça** no Departamento de Computação (DCOMP) da Universidade Federal de Sergipe (UFS).
 
-O projeto investiga o comportamento da arquitetura **Real-ESRGAN** na tarefa de super-resolução facial ($2\times$, de $64 \times 64$ para $128 \times 128$ pixels) utilizando a base **Flickr-Faces-HQ (FFHQ) small**, avaliando sistematicamente o impacto da severidade da degradação sintética e do volume de dados de treinamento sobre o *Perception-Distortion Trade-off* (PSNR, SSIM e LPIPS).
+## Sobre o Projeto
 
----
+Este trabalho investiga o comportamento da arquitetura **Real-ESRGAN** (gerador RRDBNet $2\times$ com 23 blocos RRDB e discriminador U-Net com Normalização Espectral — **21.080.068 parâmetros treináveis**) com inicialização aleatória de $G$ e $D$ (sem pesos pré-treinados de super-resolução e sem *priors* faciais externos) para super-resolução facial $2\times$ ($64\times64 \rightarrow 128\times128$ pixels) sobre o subconjunto **FFHQ Small** (3.143 imagens).
 
-## 1. Matriz Experimental e Reprodutibilidade
-
-Todas as execuções utilizam particionamento determinístico (`SEED = 42`) sobre o total de **3.143 imagens** da base, retendo exatamente as **mesmas 300 imagens** para o conjunto de teste cego e destinando até **2.843 imagens** para treino e validação. Cada experimento está versionado por meio de tags semânticas no repositório:
-
-| Experimento | Tag Git | Base Treino + Validação | Degradação Sintética | Ambiente |
-| :--- | :--- | :---: | :---: | :---: |
-| **E1** | `v1.0-E1` | `500` imagens | `light` (Blur + Redimensionamento) | Google Colab |
-| **E2** | `v1.0-E2` | `500` imagens | `severe` (Blur + Bicúbica + Ruído + JPEG) | Google Colab |
-| **E3** | `v1.0-E3` | `1.500` imagens | `severe` (Blur + Bicúbica + Ruído + JPEG) | Kaggle (T4) |
-| **E4** | `v1.0-E4` | `2.843` imagens | `severe` (Blur + Bicúbica + Ruído + JPEG) | Kaggle (T4) |
+Sob particionamento determinístico (`SEED = 42`) e conjunto de teste cego fixo ($N = 300$), o protocolo experimental avalia:
+1. **Severidade da degradação sintética sob volume constante (500 imagens):** contraste entre degradação leve (`E1`) e severa (`E2`).
+2. **Escalonamento conjunto de dados e orçamento de otimização sob degradação severa:** progressão de 500 (`E2`, 1.350 passos) para 1.500 (`E3`, 4.000 passos) e 2.843 imagens (`E4`, 7.600 passos) em 50 épocas fixas.
 
 ---
 
-## 2. Resultados no Teste Cego ($n = 300$ imagens)
+## Matriz Experimental e Resultados no Teste Cego ($N = 300$)
 
-Os modelos foram avaliados comparativamente à **Interpolação Bicúbica** utilizando métricas de distorção pixel a pixel (**PSNR** $\uparrow$), similaridade estrutural (**SSIM** $\uparrow$) e distância perceptual (**LPIPS** $\downarrow$):
-
-| Cenário / Modelo | Base de Treino | PSNR (dB) $\uparrow$ | SSIM $\uparrow$ | LPIPS $\downarrow$ | Vitória LPIPS vs. Bicúbica |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **Bicúbica (`light`)** | — | `30,19 ± 1,99` | `0,9256 ± 0,0216` | `0,1274 ± 0,0277` | — |
-| **Real-ESRGAN — E1 (`light`)** | `500` imgs | `27,27 ± 1,46` | `0,8887 ± 0,0244` | **`0,0496 ± 0,0167`** | `100,0%` (`300/300`) |
-| **Bicúbica (`severe`)** | — | `25,17 ± 1,54` | `0,7422 ± 0,0457` | `0,3397 ± 0,0510` | — |
-| **Real-ESRGAN — E2 (`severe`)** | `500` imgs | `22,70 ± 1,28` | `0,7135 ± 0,0421` | `0,1503 ± 0,0403` | `100,0%` (`300/300`) |
-| **Real-ESRGAN — E3 (`severe`)** | `1.500` imgs | `24,30 ± 1,46` | `0,7455 ± 0,0459` | `0,1097 ± 0,0341` | `100,0%` (`300/300`) |
-| **Real-ESRGAN — E4 (`severe`)** | `2.843` imgs | **`24,67 ± 1,49`** | **`0,7485 ± 0,0487`** | **`0,1035 ± 0,0341`** | **`100,0%` (`300/300`)** |
-
-### Principais Conclusões
-* **Ganho perceptual consistente:** O Real-ESRGAN superou a interpolação bicúbica em **100% das 300 imagens de teste** na métrica LPIPS em todos os cenários, reduzindo a distância perceptual em **69,5%** no `E4` (`0,3397` $\rightarrow$ `0,1035`).
-* **Efeito de escala sob degradação severa:** Ampliar o conjunto de treino de `500` (`E2`) para `2.843` imagens (`E4`) elevou o PSNR em `+1,97 dB` ($p < 0,001$), aumentou o SSIM em `+0,0349` ($p < 0,001$) — superando estatisticamente a linha de base bicúbica ($p = 0,0138$) — e reduziu o LPIPS em `-31,1%`.
-
-### Análise Visual dos Resultados
-
-![Distribuição das Métricas E1 a E4](assets/fig1_distribuicao_e1_e4.png)
-*Figura 1 — Distribuição das métricas PSNR, SSIM e LPIPS no conjunto de teste cego (n = 300 imagens) entre os experimentos E1 e E4.*
-
-![Curva de Escala de Dados sob Degradação Severa](assets/fig2_escala_dados_severa.png)
-*Figura 2 — Efeito do escalamento do volume de treinamento (500, 1.500 e 2.843 imagens) sob degradação severa (E2 → E3 → E4).*
-
-![Análise Pareada e Estabilidade Perceptual no E4](assets/fig3_analise_pareada_e4.png)
-*Figura 3 — Comparação pareada de LPIPS por imagem e influência da nitidez de referência no modelo E4.*
+| Exp. | Tag Git | Regime | Base (Treino / Val.) | Passos (50 ép.) | PSNR (dB) $\uparrow$ | SSIM $\uparrow$ | LPIPS $\downarrow$ | W&B Run ID |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Bicúbica (Leve)** | — | Leve | — | — | $30{,}19 \pm 1{,}99$ | $0{,}9256 \pm 0{,}0216$ | $0{,}1274 \pm 0{,}0277$ | — |
+| **E1** | `v1.0-E1` | Leve | 500 (425 / 75) | 1.350 | $27{,}27 \pm 1{,}46$ | $0{,}8887 \pm 0{,}0244$ | **$0{,}0496 \pm 0{,}0167$** | `m3s4eqb1` |
+| **Bicúbica (Severa)** | — | Severa | — | — | $25{,}17 \pm 1{,}54$ | $0{,}7422 \pm 0{,}0457$ | $0{,}3397 \pm 0{,}0510$ | — |
+| **E2** | `v1.0-E2` | Severa | 500 (425 / 75) | 1.350 | $22{,}70 \pm 1{,}28$ | $0{,}7135 \pm 0{,}0421$ | **$0{,}1503 \pm 0{,}0403$** | `xe1mefdy` |
+| **E3** | `v1.0-E3` | Severa | 1.500 (1.275 / 225) | 4.000 | $24{,}30 \pm 1{,}46$ | $0{,}7455 \pm 0{,}0459$ | **$0{,}1097 \pm 0{,}0341$** | `pgo3lgpq` |
+| **E4** | `v1.0-E4` | Severa | 2.843 (2.417 / 426) | 7.600 | $24{,}67 \pm 1{,}49$ | **$0{,}7485 \pm 0{,}0487$** | **$0{,}1035 \pm 0{,}0341$** | `x5b2whtb` |
 
 ---
 
-## 3. Estrutura do Repositório
+## Estrutura do Repositório
 
 ```text
 tcc-realesrgan-face-sr/
-├── assets/
-│   ├── fig1_distribuicao_e1_e4.png    # Boxplots comparativos das métricas (E1 a E4)
-│   ├── fig2_escala_dados_severa.png   # Curvas de escala de dados (E2 → E3 → E4)
-│   └── fig3_analise_pareada_e4.png    # Análise pareada e efeito da nitidez no E4
-├── notebooks/
-│   ├── Experimento_GAN.ipynb          # Caderno de execução no Google Colab (E1 e E2)
-│   └── Experimento_GAN_Kaggle.ipynb   # Caderno de execução no Kaggle (E3 e E4)
-├── src/
-│   └── realesrgan/
-│       ├── config.py                  # Painel centralizado de hiperparâmetros e semente
-│       ├── prepare_data.py            # Particionamento determinístico e degradação sintética
-│       ├── dataset.py                 # Carregamento de pares LR/HR
-│       ├── model.py                   # Arquitetura do Gerador (RRDBNet) e Discriminador
-│       ├── loss.py                    # Funções de perda Pixel (L1) e Perceptual (VGG-19)
-│       ├── train_realesrgan.py        # Loop de treinamento, validação e checkpoints
-│       ├── evaluate.py                # Avaliação cega (PSNR, SSIM, LPIPS) e exportação CSV
-│       └── utils.py                   # Controle de sementes, ordenação e grades visuais
-├── requirements.txt                   # Dependências do ambiente Python
-└── README.md
+├── prepare_data.py               # Particionamento determinístico (SEED=42) e degradações leve/severa (autoral)
+├── evaluate.py                   # Avaliação cega (PSNR, SSIM, LPIPS) vs. bicúbica (autoral)
+├── train_realesrgan.py           # Loop de treinamento adversarial em estágio único + telemetria W&B (adaptado)
+├── model.py                      # RRDBNet 2x (16,70M) e UNetDiscriminatorSN (4,38M) (adaptado)
+├── loss.py                       # Perda composta L1 + VGG-19 perceptual + BCEWithLogitsLoss (adaptado)
+├── dataset.py                    # Carregamento pareado (I_LR, I_HR) (adaptado)
+├── config.py                     # Hiperparâmetros fixos (50 épocas, batch=16, lr=1e-4) (adaptado)
+├── utils.py                      # Salvamento de checkpoints e painéis visuais (adaptado)
+├── requirements.txt              # Dependências Python
+├── assets/                       # Figuras, gráficos e painéis qualitativos do TCC
+├── results/
+│   ├── training_history_E1..E4.csv   # Curvas de perda e validação (50 épocas)
+│   └── test_metrics_E1..E4.csv       # Métricas pareadas das 300 imagens de teste
+├── CITATION.cff                  # Metadados de citação do repositório
+
 ```
 
 ---
 
-## 4. Como Reproduzir
+## Como Reproduzir
 
-### Clonar o repositório ou restaurar um experimento específico
+### 1. Ambiente e Dependências
+Recomenda-se Python 3.10+ com GPU CUDA (execuções originais realizadas em NVIDIA Tesla T4 15 GiB no Google Colab e Kaggle):
+
 ```bash
-git clone [https://github.com/leviribeiro7/tcc-realesrgan-face-sr.git](https://github.com/leviribeiro7/tcc-realesrgan-face-sr.git)
+git clone https://github.com/leviribeiro7/tcc-realesrgan-face-sr.git
 cd tcc-realesrgan-face-sr
-
-# Opcional: restaurar a configuração exata de qualquer experimento (v1.0-E1 a v1.0-E4)
-git checkout v1.0-E4
+pip install -r requirements.txt
 ```
 
-### Execução em Ambiente GPU (Kaggle / Google Colab)
-1. Habilite aceleração por **GPU** e acesso à **Internet** na sessão.
-2. Adicione a base **Flickr-Faces-HQ (FFHQ) small** ao diretório de entrada do ambiente.
-3. Configure a variável de ambiente ou *Secret* **`WANDB_API_KEY`** para rastreamento de métricas no Weights & Biases.
-4. Execute sequencialmente as células do caderno correspondente em `notebooks/` para preparar os dados (`prepare_data.py`), treinar o modelo (`train_realesrgan.py`) e gerar a avaliação no teste cego (`evaluate.py`).
+### 2. Base de Dados (FFHQ Small)
+Baixe o conjunto **Faces Dataset Small (FFHQ Small)** no Kaggle (`[https://www.kaggle.com/datasets/tommykamaz/faces-dataset-small](https://www.kaggle.com/datasets/tommykamaz/faces-dataset-small)`, 3.143 imagens) e extraia as imagens no diretório configurado em `config.py`.
+
+### 3. Preparação dos Dados, Treinamento e Avaliação
+Para reproduzir uma configuração específica, faça *checkout* da *tag* correspondente (`v1.0-E1` a `v1.0-E4`):
+
+```bash
+# Exemplo para a configuração E4 (2.843 imagens, degradação severa)
+git checkout v1.0-E4
+
+# 1. Particionamento determinístico e geração dos pares (64x64 -> 128x128)
+python prepare_data.py
+
+# 2. Treinamento por 50 épocas (salva gen_best_lpips.pth.tar)
+python train_realesrgan.py
+
+# 3. Avaliação cega sobre as 300 imagens de teste
+python evaluate.py
+```
 
 ---
 
-## 5. Artefatos Externos
+## Créditos, Código Herdado e Licenciamento
 
-Os pesos treinados (`.pth.tar`), amostras visuais geradas por época, grades qualitativas de teste e planilhas individuais por imagem (`.csv`) foram mantidos fora do controle de versão para preservar a leveza do repositório, permanecendo arquivados externamente junto aos respectivos `config_snapshot.py` (Google Drive), enquanto as curvas de treinamento e validação estão registradas no **Weights & Biases**.
+* **Base de dados:** Derivada da base *Flickr-Faces-HQ* (FFHQ, Karras et al., 2019, licença original **CC BY-NC-SA 4.0**) via recorte FFHQ Small (Soldatov, 2021, etiquetado como CC BY 4.0 no Kaggle). Em respeito à licença original da FFHQ, este projeto observa uso estritamente **não comercial e acadêmico**.
+* **Código base herdado:** Os arquivos `config.py`, `dataset.py`, `loss.py`, `model.py`, `train_realesrgan.py` e `utils.py` foram adaptados da implementação de [Cristiano Lima Oliveira (2024)](https://github.com/CristianoLimaOliveira/Master-s-degree) (*commit* `41393e3ab49271364ae3254a7efad74ded3f46f9`, sem arquivo de licença explícito na origem), baseada na arquitetura Real-ESRGAN (Wang et al., 2021).
+* **Componentes autorais:** `prepare_data.py`, `evaluate.py`, figuras em `assets/` e registros consolidados em `results/` foram desenvolvidos para este TCC e disponibilizados para fins acadêmicos e de reprodutibilidade.
 
 ---
 
-## 6. Referências
+## Como Citar
 
-* **Real-ESRGAN:** Wang, X., Xie, L., Dong, C., & Shan, Y. (2021). *Real-ESRGAN: Training Real-World Blind Super-Resolution with Pure Synthetic Data*. ICCV Workshops.
-* **FFHQ Dataset:** Karras, T., Laine, S., & Aila, T. (2019). *A Style-Based Generator Architecture for Generative Adversarial Networks*. CVPR.
+```bibtex
+@misc{mendonca2026realesrganfacesr,
+  author       = {Mendon{\c c}a, Levi Ribeiro Santiago de},
+  title        = {An{\'a}lise da Aplica{\c c}{\~a}o de {Real-ESRGAN} para Super-Resolu{\c c}{\~a}o Facial: Impacto da Degrada{\c c}{\~a}o e do Volume de Dados},
+  year         = {2026},
+  howpublished = {Reposit{\'o}rio GitHub, Universidade Federal de Sergipe (DCOMP/UFS)},
+  url          = {https://github.com/leviribeiro7/tcc-realesrgan-face-sr}
+}
+```

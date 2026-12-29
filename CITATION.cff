@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Se você utilizar este repositório ou os registros experimentais, por favor cite este trabalho."
+title: "Análise da Aplicação de Real-ESRGAN para Super-Resolução Facial: Impacto da Degradação e do Volume de Dados"
+type: software
+authors:
+  - family-names: "Mendonça"
+    given-names: "Levi Ribeiro Santiago de"
+    affiliation: "Universidade Federal de Sergipe (UFS) - Departamento de Computação (DCOMP)"
+repository-code: "[https://github.com/leviribeiro7/tcc-realesrgan-face-sr](https://github.com/leviribeiro7/tcc-realesrgan-face-sr)"
+url: "[https://github.com/leviribeiro7/tcc-realesrgan-face-sr](https://github.com/leviribeiro7/tcc-realesrgan-face-sr)"
+date-released: "2026-12-29"
+version: "1.0.0"
+keywords:
+  - "face super-resolution"
+  - "Real-ESRGAN"
+  - "synthetic degradation"
+  - "perception-distortion tradeoff"
+  - "LPIPS"
+  - "PyTorch"
